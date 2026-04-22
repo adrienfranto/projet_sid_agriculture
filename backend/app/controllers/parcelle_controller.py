@@ -8,8 +8,36 @@ import io
 router = APIRouter(prefix="/parcelle", tags=["Parcelle"])
 
 @router.get("/", response_model=list[ParcelleSchema])
-def read_parcelles(db: Session = Depends(get_db)):
-    return db.query(Parcelle).all()
+def read_parcelles(db: Session = Depends(get_db), skip: int = 0, limit: int = 100):
+    return db.query(Parcelle).offset(skip).limit(limit).all()
+
+@router.post("/", response_model=ParcelleSchema)
+def create_parcelle(parcelle: ParcelleCreate, db: Session = Depends(get_db)):
+    db_parcelle = Parcelle(**parcelle.dict())
+    db.add(db_parcelle)
+    db.commit()
+    db.refresh(db_parcelle)
+    return db_parcelle
+
+@router.put("/{parcelle_id}", response_model=ParcelleSchema)
+def update_parcelle(parcelle_id: int, parcelle: ParcelleCreate, db: Session = Depends(get_db)):
+    db_parcelle = db.query(Parcelle).filter(Parcelle.id == parcelle_id).first()
+    if not db_parcelle:
+        raise HTTPException(status_code=404, detail="Parcelle not found")
+    for key, value in parcelle.dict().items():
+        setattr(db_parcelle, key, value)
+    db.commit()
+    db.refresh(db_parcelle)
+    return db_parcelle
+
+@router.delete("/{parcelle_id}")
+def delete_parcelle(parcelle_id: int, db: Session = Depends(get_db)):
+    db_parcelle = db.query(Parcelle).filter(Parcelle.id == parcelle_id).first()
+    if not db_parcelle:
+        raise HTTPException(status_code=404, detail="Parcelle not found")
+    db.delete(db_parcelle)
+    db.commit()
+    return {"message": "Parcelle deleted"}
 
 @router.get("/export")
 def export_sipina(db: Session = Depends(get_db)):
