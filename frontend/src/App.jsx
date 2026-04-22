@@ -145,7 +145,12 @@ function App() {
             ]} 
             fields={[
               { name: 'parcelle_id', label: 'Sélectionner Parcelle', type: 'select', options: parcelleOptions, required: true },
-              { name: 'sol_type', label: 'Type de Sol', required: true, placeholder: 'ex: argileux' },
+              { name: 'sol_type', label: 'Type de Sol', type: 'select', required: true, options: [
+                { label: 'Argileux', value: 'argileux' },
+                { label: 'Limoneux', value: 'limoneux' },
+                { label: 'Sableux', value: 'sableux' },
+                { label: 'Humifère', value: 'humifere' }
+              ]},
               { name: 'ph', label: 'Niveau pH', type: 'select', required: true, options: [
                 { label: 'Acide', value: 'acide' },
                 { label: 'Neutre', value: 'neutre' },
